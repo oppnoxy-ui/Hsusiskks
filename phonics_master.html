@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phonics Master: เกมฝึกอ่านประสมเสียงภาษาอังกฤษ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: linear-gradient(135deg, #fff5f7 0%, #f0f9ff 50%, #f5f3ff 100%);
+      min-height: 100vh;
+    }
+    .font-eng {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2px solid #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.12), 0 8px 10px -6px rgba(236, 72, 153, 0.08);
+    }
+    .btn-bounce {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-bounce:hover {
+      transform: translateY(-2px);
+    }
+    .btn-bounce:active {
+      transform: translateY(1px);
+    }
+  </style>
+</head>
+<body class="text-slate-700">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-pink-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showScreen('home')">
+        <span class="text-2xl">🎓</span>
+        <div>
+          <h1 class="font-eng font-bold text-lg sm:text-xl text-indigo-600 leading-none">Phonics Master</h1>
+          <p class="text-[11px] text-slate-500">เกมฝึกอ่านประสมเสียงภาษาอังกฤษ</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="showScreen('study')" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium bg-sky-100 text-sky-700 hover:bg-sky-200 transition">
+          📚 คลังความรู้
+        </button>
+        <button onclick="showScreen('leaderboard')" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium bg-amber-100 text-amber-700 hover:bg-amber-200 transition">
+          🏆 อันดับคะแนน
+        </button>
+        <button onclick="openSettings()" title="ตั้งค่า Google Sheets (สำหรับครู)" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- 1. HOME / LOGIN SCREEN -->
+    <section id="screen-home" class="max-w-xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-pink-400 to-indigo-500 text-white text-4xl shadow-lg mb-4">
+          🔤
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">ยินดีต้อนรับสู่ Phonics Master</h2>
+        <p class="text-slate-500 text-sm sm:text-base mb-6">ฝึกทักษะการอ่านประสมเสียงภาษาอังกฤษจากคลังความรู้ 5 หมวด<br>และท้าทายตัวเองด้วยควิซสุ่ม 10 ข้อ จัดอันดับตามคะแนนและเวลา!</p>
+
+        <div class="space-y-4 text-left mb-6">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อ - นามสกุลจริง <span class="text-pink-500">*</span></label>
+            <input id="student-name" type="text" placeholder="เช่น ด.ช. สมชาย ใจดี" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-400 focus:outline-none text-slate-800 bg-white transition" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ระดับชั้นเรียน <span class="text-pink-500">*</span></label>
+            <select id="student-grade" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-400 focus:outline-none text-slate-800 bg-white transition">
+              <option value="">-- เลือกระดับชั้น --</option>
+              <option value="ม.1">ม.1</option>
+              <option value="ม.2">ม.2</option>
+              <option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option>
+              <option value="ม.5">ม.5</option>
+              <option value="ม.6">ม.6</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="startQuiz()" class="btn-bounce w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-bold text-lg shadow-lg shadow-indigo-200 mb-3">
+          🚀 เริ่มเล่นเกมควิซ (สุ่ม 10 ข้อ)
+        </button>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="showScreen('study')" class="btn-bounce py-3 rounded-2xl bg-sky-100 text-sky-700 font-semibold hover:bg-sky-200">
+            📚 ศึกษาคลังความรู้
+          </button>
+          <button onclick="showScreen('leaderboard')" class="btn-bounce py-3 rounded-2xl bg-amber-100 text-amber-700 font-semibold hover:bg-amber-200">
+            🏆 ดูอันดับคะแนน
+          </button>
+        </div>
+        <p id="sheet-status-badge" class="mt-4 text-xs text-slate-400"></p>
+      </div>
+    </section>
+
+    <!-- 2. STUDY HUB SCREEN -->
+    <section id="screen-study" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">📚 คลังความรู้ Phonics 5 บทเรียน</h2>
+          <p class="text-sm text-slate-500">กดปุ่ม 🔊 เพื่อฟังการออกเสียงภาษาอังกฤษได้ทุกคำ</p>
+        </div>
+        <button onclick="showScreen('home')" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-sm font-medium hover:bg-slate-50">
+          ← กลับหน้าแรก
+        </button>
+      </div>
+
+      <!-- Study Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-5">
+        <button onclick="renderStudyTab(0)" id="tab-0" class="study-tab whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-indigo-500 text-white shadow">1. A-Z & IPA (ม.1)</button>
+        <button onclick="renderStudyTab(1)" id="tab-1" class="study-tab whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-slate-600">2. เทียบเสียงไทย</button>
+        <button onclick="renderStudyTab(2)" id="tab-2" class="study-tab whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-slate-600">3. พยัญชนะควบกล้ำ</button>
+        <button onclick="renderStudyTab(3)" id="tab-3" class="study-tab whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-slate-600">4. พยัญชนะคู่เสียงเดี่ยว</button>
+        <button onclick="renderStudyTab(4)" id="tab-4" class="study-tab whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-slate-600">5. สระคู่ (Vowel Teams)</button>
+      </div>
+
+      <div id="study-content" class="glass-card rounded-3xl p-5 sm:p-7"></div>
+    </section>
+
+    <!-- 3. QUIZ SCREEN -->
+    <section id="screen-quiz" class="hidden max-w-2xl mx-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+          <span class="text-indigo-500 font-bold" id="quiz-progress">ข้อ 1 / 10</span>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
+          <span>⏱️</span>
+          <span id="quiz-timer" class="font-mono font-bold text-pink-600">00.0s</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3 bg-white rounded-full overflow-hidden mb-5 shadow-inner">
+        <div id="quiz-bar" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300" style="width: 10%"></div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
+        <span id="quiz-category" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 mb-3"></span>
+        <p class="text-slate-500 text-sm mb-2">คำศัพท์ต่อไปนี้ประสมเสียงอ่านว่าอย่างไร?</p>
+        <div class="flex items-center justify-center gap-3 mb-6">
+          <h3 id="quiz-word" class="font-eng text-4xl sm:text-5xl font-bold text-slate-800 tracking-wide"></h3>
+          <button onclick="speakCurrentWord()" title="ฟังเสียงคำศัพท์" class="p-3 rounded-full bg-indigo-100 text-indigo-600 hover:bg-indigo-200 transition text-xl">
+            🔊
+          </button>
+        </div>
+
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+        <div id="quiz-feedback" class="hidden mt-4 p-4 rounded-2xl text-left text-sm"></div>
+        <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden btn-bounce mt-4 w-full py-3 rounded-2xl bg-indigo-500 text-white font-bold shadow-md hover:bg-indigo-600">
+          ข้อถัดไป →
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. RESULT SCREEN -->
+    <section id="screen-result" class="hidden max-w-xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
+        <div class="text-6xl mb-3" id="result-emoji">🎉</div>
+        <h2 class="text-2xl font-bold text-slate-800 mb-1">เก่งมาก! ทำแบบทดสอบเสร็จแล้ว</h2>
+        <p id="result-student" class="text-slate-500 text-sm mb-6"></p>
+
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100">
+            <p class="text-xs text-indigo-600 font-semibold mb-1">คะแนนที่ได้</p>
+            <p class="text-3xl font-bold text-indigo-700"><span id="result-score">0</span> / 10</p>
+          </div>
+          <div class="bg-pink-50 rounded-2xl p-4 border border-pink-100">
+            <p class="text-xs text-pink-600 font-semibold mb-1">เวลาที่ใช้</p>
+            <p class="text-3xl font-bold text-pink-700"><span id="result-time">0.0</span> วิ</p>
+          </div>
+        </div>
+
+        <p id="save-status" class="text-xs text-emerald-600 font-medium mb-5">กำลังบันทึกคะแนน...</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="startQuiz()" class="btn-bounce py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-pink-500 text-white font-bold shadow">
+            🔄 เล่นใหม่อีกครั้ง
+          </button>
+          <button onclick="showScreen('leaderboard')" class="btn-bounce py-3 rounded-2xl bg-amber-100 text-amber-800 font-bold hover:bg-amber-200">
+            🏆 ดูอันดับคะแนน
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. LEADERBOARD SCREEN -->
+    <section id="screen-leaderboard" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">🏆 ตารางจัดอันดับ (Leaderboard)</h2>
+          <p class="text-sm text-slate-500">เรียงจากคะแนนมากที่สุด → หากเท่ากันเรียงจากเวลาน้อยที่สุด</p>
+        </div>
+        <button onclick="showScreen('home')" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-sm font-medium hover:bg-slate-50">
+          ← กลับหน้าแรก
+        </button>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
+        <button onclick="filterRank('ALL')" class="rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-amber-500 text-white" data-grade="ALL">ทั้งหมด</button>
+        <button onclick="filterRank('ม.1')" class="rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600" data-grade="ม.1">ม.1</button>
+        <button onclick="filterRank('ม.2')" class="rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600" data-grade="ม.2">ม.2</button>
+        <button onclick="filterRank('ม.3')" class="rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600" data-grade="ม.3">ม.3</button>
+        <button onclick="filterRank('ม.4')" class="rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600" data-grade="ม.4">ม.4</button>
+        <button onclick="filterRank('ม.5')" class="rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600" data-grade="ม.5">ม.5</button>
+        <button onclick="filterRank('ม.6')" class="rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600" data-grade="ม.6">ม.6</button>
+      </div>
+
+      <div class="glass-card rounded-3xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-gradient-to-r from-indigo-50 to-pink-50 text-slate-700 text-sm">
+              <tr>
+                <th class="py-3 px-4 text-center w-16">อันดับ</th>
+                <th class="py-3 px-4">ชื่อ - นามสกุล</th>
+                <th class="py-3 px-4 text-center">ชั้น</th>
+                <th class="py-3 px-4 text-center">คะแนน</th>
+                <th class="py-3 px-4 text-center">เวลา (วินาที)</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="leaderboard-empty" class="hidden p-8 text-center text-slate-400">ยังไม่มีข้อมูลคะแนนในระดับชั้นนี้</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SETTINGS MODAL (For Teacher) -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-800">⚙️ ตั้งค่าเชื่อมต่อ Google Sheets</h3>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-500 mb-3">
+        นำลิงก์ <b>Web App URL</b> จาก Google Apps Script มาวางด้านล่าง หากเว้นว่างไว้ ระบบจะบันทึกคะแนนลงในเครื่องนี้ชั่วคราว (localStorage)
+      </p>
+
+      <input id="gas-url-input" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs mb-3 focus:outline-none focus:border-indigo-500" />
+      <div class="flex gap-2 mb-5">
+        <button onclick="saveSettings()" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">บันทึก URL</button>
+        <button onclick="clearLocalData()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 text-sm font-semibold hover:bg-rose-100">ล้างข้อมูลเครื่อง</button>
+      </div>
+
+      <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-700">โค้ด Google Apps Script (คัดลอกไปวางในชีท)</span>
+          <button onclick="copyGasCode()" class="text-[11px] px-2 py-1 rounded bg-indigo-100 text-indigo-700 hover:bg-indigo-200">คัดลอกโค้ด</button>
+        </div>
+        <pre id="gas-code" class="text-[10px] bg-slate-800 text-emerald-300 p-3 rounded-xl overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([new Date(), data.name, data.grade, data.score, data.time]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  var results = [];
+  for (var i = 1; i &lt; rows.length; i++) {
+    results.push({
+      date: rows[i][0],
+      name: rows[i][1],
+      grade: rows[i][2],
+      score: Number(rows[i][3]),
+      time: Number(rows[i][4])
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify(results))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STUDY_DATA = [
+      {
+        title: "ตารางเทียบอักษรภาษาอังกฤษ A-Z และ IPA (ระดับ ม.1)",
+        tip: "เกร็ดความรู้: ตัว C, G, Y ออกได้หลายเสียง • ตัว V, Z ต้องสั่นเส้นเสียง • Sh, Ch, Th เป็นเสียงผสมพิเศษ",
+        items: [
+          ["Aa", "[æ], [eɪ]", "แอะ / เอ", "apple", "แอปเปิล (แอปเปิล)"],
+          ["Bb", "[b]", "บ", "book", "บุ๊ก (หนังสือ)"],
+          ["Cc", "[k], [s]", "ค / ซ", "cat / city", "แคต (แมว) / ซิตี้ (เมือง)"],
+          ["Dd", "[d]", "ด", "dog", "ด็อก (สุนัข)"],
+          ["Ee", "[e], [iː]", "เอะ / อี", "egg", "เอก (ไข่)"],
+          ["Ff", "[f]", "ฟ", "fish", "ฟิช (ปลา)"],
+          ["Gg", "[g], [dʒ]", "ก / จ", "goat / gem", "โกต (แพะ) / เจม (อัญมณี)"],
+          ["Hh", "[h]", "ฮ", "hat", "แฮต (หมวก)"],
+          ["Ii", "[ɪ], [aɪ]", "อิ / ไอ", "ice", "ไอซ์ (น้ำแข็ง)"],
+          ["Jj", "[dʒ]", "จ", "jam", "แจม (แยม)"],
+          ["Kk", "[k]", "ค", "king", "คิง (ราชา)"],
+          ["Ll", "[l]", "ล", "lion", "ไลออน (สิงโต)"],
+          ["Mm", "[m]", "ม", "map", "แมป (แผนที่)"],
+          ["Nn", "[n]", "น", "net", "เน็ต (ตาข่าย)"],
+          ["Oo", "[ɒ], [əʊ]", "เอาะ / โอ", "owl", "เอาล์ (นกฮูก)"],
+          ["Pp", "[p]", "พ", "pen", "เพน (ปากกา)"],
+          ["Qq", "[kw]", "คว", "queen", "ควีน (ราชินี)"],
+          ["Rr", "[r]", "ร (ม้วนลิ้น)", "red", "เรด (สีแดง)"],
+          ["Ss", "[s], [z]", "ซ", "sun", "ซัน (พระอาทิตย์)"],
+          ["Tt", "[t]", "ท", "tree", "ทรี (ต้นไม้)"],
+          ["Uu", "[ʌ], [uː]", "อะ / อู", "umbrella", "อัมเบรลลา (ร่ม)"],
+          ["Vv", "[v]", "ว (สั่น)", "van", "แวน (รถตู้)"],
+          ["Ww", "[w]", "ว", "water", "วอเตอร์ (น้ำ)"],
+          ["Xx", "[ks]", "คซ", "box", "บ็อกซ์ (กล่อง)"],
+          ["Yy", "[j], [aɪ]", "ย / ไอ", "yo-yo", "โย-โย (ลูกดิ่ง)"],
+          ["Zz", "[z]", "ซ (สั่น)", "zebra", "ซีบรา (ม้าลาย)"]
+        ]
+      },
+      {
+        title: "ตารางเทียบอักษร A-Z เทียบเสียงไทยเบื้องต้น",
+        tip: "ทิปส์จำเร็ว: ตัวอักษรภาษาอังกฤษมีพยัญชนะและสระ (A, E, I, O, U) หมั่นฝึกออกเสียงบ่อย ๆ นะคะ",
+        items: [
+          ["A", "เอ / อะ (สระ)"], ["N", "น (เอ็น)"],
+          ["B", "บ (บี)"], ["O", "โอ / ออ (สระ)"],
+          ["C", "ค / ซ (ซี)"], ["P", "พ / ป (พี)"],
+          ["D", "ด (ดี)"], ["Q", "คว (คิว)"],
+          ["E", "อี / เอะ (สระ)"], ["R", "ร (อาร์)"],
+          ["F", "ฟ (เอฟ)"], ["S", "ซ / ส (เอส)"],
+          ["G", "ก / จ (จี)"], ["T", "ท / ต (ที)"],
+          ["H", "ฮ / ห (เอช)"], ["U", "ยู / อะ (สระ)"],
+          ["I", "ไอ / อิ (สระ)"], ["V", "ว / ฟ-ว (วี)"],
+          ["J", "จ (เจ)"], ["W", "ว (ดับเบิลยู)"],
+          ["K", "ค / ก (เค)"], ["X", "ซ / กซ (เอ็กซ์)"],
+          ["L", "ล (แอล)"], ["Y", "ย / ไอ (วาย)"],
+          ["M", "ม (เอ็ม)"], ["Z", "ซ (ซี / แซด)"]
+        ]
+      },
+      {
+        title: "แบบที่ 2: พยัญชนะควบกล้ำ (Consonant Blends)",
+        tip: "ออกเสียงควบกันอย่างรวดเร็ว (ได้ยินเสียงของทั้ง 2 ตัว)",
+        items: [
+          ["bl", "blue / black", "บล- (บลู / แบล็ก)", "สีน้ำเงิน / สีดำ"],
+          ["cl", "clock / class", "คล- (คล็อก / คลาส)", "นาฬิกา / ชั้นเรียน"],
+          ["fl", "fly / flower", "ฟล- (ฟลาย / ฟลาวเวอร์)", "บิน / ดอกไม้"],
+          ["gl", "glass / glove", "กล- (กลาส / กลัฟว์)", "แก้วน้ำ / ถุงมือ"],
+          ["pl", "play / plan", "พล- (เพลย์ / แพลน)", "เล่น / วางแผน"],
+          ["br", "bread / brown", "บร- (เบรด / บราวน์)", "ขนมปัง / สีน้ำตาล"],
+          ["cr", "cry / crab", "คร- (คราย / แครบ)", "ร้องไห้ / ปู"],
+          ["dr", "drink / dress", "ดร- (ดริ้งก์ / เดรส)", "ดื่ม / ชุดกระโปรง"],
+          ["fr", "frog / friend", "ฟร- (ฟร็อก / เฟรนด์)", "กบ / เพื่อน"],
+          ["gr", "green / grow", "กร- (กรีน / โกรว์)", "สีเขียว / เติบโต"],
+          ["pr", "prize / pretty", "พร- (ไพรซ์ / พริตตี้)", "รางวัล / น่ารัก"],
+          ["tr", "tree / train", "ทร- (ทรี / เทรน)", "ต้นไม้ / รถไฟ"],
+          ["st", "star / stop", "สท- (สตาร์ / สต็อป)", "ดาว / หยุด"],
+          ["sp", "spoon / sport", "สพ- (สปูน / สปอร์ต)", "ช้อน / กีฬา"],
+          ["sw", "swim / sweet", "สว- (สวิม / สวีท)", "ว่ายน้ำ / หวาน"]
+        ]
+      },
+      {
+        title: "แบบที่ 1: พยัญชนะคู่เสียงเดี่ยว (Consonant Digraphs)",
+        tip: "รวมกันแล้วเกิดเป็นเสียงใหม่เสียงเดียว",
+        items: [
+          ["ch", "chair / chip", "ช (เชียร์ / ชิป)", "เก้าอี้ / มันฝรั่งทอด"],
+          ["sh", "ship / show", "ช (เสียงลมยาว-เสียดแทรก)", "เรือ / แสดง"],
+          ["th (เสียงก้อง)", "this / that", "ด/ธ (เอาลิ้นแตะฟันหน้า)", "นี่ / นั่น"],
+          ["th (เสียงไม่ก้อง)", "think / three", "ท/ซ (พ่นลมผ่านปลายลิ้น)", "คิด / สาม"],
+          ["ph", "phone / photo", "ฟ (โฟน / โฟโต้)", "โทรศัพท์ / รูปถ่าย"],
+          ["wh", "what / white", "ว (ว็อท / ไวท์)", "อะไร / สีขาว"],
+          ["ng", "sing / ring", "ง (ซิง / ริง)", "ร้องเพลง / แหวน"],
+          ["ck", "duck / clock", "ก/ค (ตัวสะกด แม่กก)", "เป็ด / นาฬิกา"],
+          ["gh", "laugh / tough", "ฟ (หรือบางคำไม่ออกเสียง)", "หัวเราะ / ยาก, ทนทาน"]
+        ]
+      },
+      {
+        title: "ตารางเทียบสระคู่ภาษาอังกฤษ (Vowel Teams)",
+        tip: "รูปสะกดเหมือนกัน แต่ออกเสียงต่างกัน หมั่นฝึกออกเสียงคำบ่อย ๆ นะคะ",
+        items: [
+          ["ea", "head (ศีรษะ) → เอะ (เฮด)", "read (อ่าน) → อี (รีด)", "สั้น / ยาว"],
+          ["ea", "break (หยุดพัก) → เอ (เบรค)", "near (ใกล้) → เอีย-ร์ (เนียร์)", "กลุ่มเอ"],
+          ["oo", "book (หนังสือ) → อุสั้น (บุค)", "food (อาหาร) → อูยาว (ฟู้ด)", "สั้น / ยาว"],
+          ["oo", "blood (เลือด) → อะ (บลัด)", "floor (พื้น) → ออ (ฟลอร์)", "ข้อยกเว้น"],
+          ["ow", "cow (วัว) → อาว (คาว)", "snow (หิมะ) → โอ (สโนว์)", "ข้อสอบบ่อย"],
+          ["ou", "soup (ซุป) → อู (ซุป)", "country (ประเทศ) → อะ (คันทรี)", "เปลี่ยนเสียง"],
+          ["ie", "pie (พาย) → ไอ (พาย)", "piece (ชิ้น) → อี (พีซ)", "ตำแหน่งคำ"],
+          ["ai", "said (พูด) → เอะ (เซด)", "rain (ฝน) → เอ (เรน)", "รูปอดีต"]
+        ]
+      }
+    ];
+
+    const QUESTION_BANK = [
+      { word: "blend", category: "พยัญชนะควบกล้ำ (bl-)", options: ["เบลนด์", "แบลนด์", "บีลนด์", "บูลนด์"], answer: 0, tip: "bl ออกเสียงควบ บล- ตามด้วยสระ e (เอะ) และ nd อ่านว่า เบลนด์" },
+      { word: "cloud", category: "พยัญชนะควบกล้ำ (cl-)", options: ["คลอด", "คลาวด์", "เคล็ด", "คลูด"], answer: 1, tip: "cl ออกเสียงควบ คล- ผสมสระ ou (อาว) อ่านว่า คลาวด์ (เมฆ)" },
+      { word: "frame", category: "พยัญชนะควบกล้ำ (fr-)", options: ["ฟราม", "ฟริม", "เฟรม", "ฟรอม"], answer: 2, tip: "fr ออกเสียงควบ ฟร- สระ a_e (เอ) อ่านว่า เฟรม (กรอบ)" },
+      { word: "glove", category: "พยัญชนะควบกล้ำ (gl-)", options: ["โกลฟ", "แกลฟ", "กลีฟ", "กลัฟว์"], answer: 3, tip: "gl ออกเสียงควบ กล- คำนี้เป็นข้อยกเว้น o ออกเสียง อะ อ่านว่า กลัฟว์ (ถุงมือ)" },
+      { word: "plate", category: "พยัญชนะควบกล้ำ (pl-)", options: ["เพลท", "พลาท", "พลีท", "พล็อท"], answer: 0, tip: "pl ออกเสียงควบ พล- สระ a_e (เอ) อ่านว่า เพลท (จาน)" },
+      { word: "brush", category: "พยัญชนะควบกล้ำ & Digraph", options: ["แบรช", "บรัช", "โบรช", "บรูช"], answer: 1, tip: "br ออกเสียงควบ บร- สระ u (อะ) sh (ช) อ่านว่า บรัช (แปรง)" },
+      { word: "crown", category: "พยัญชนะควบกล้ำ (cr-)", options: ["ครีน", "เครน", "คราวน์", "ครูว์น"], answer: 2, tip: "cr ออกเสียงควบ คร- ow (อาว) อ่านว่า คราวน์ (มงกุฎ)" },
+      { word: "drive", category: "พยัญชนะควบกล้ำ (dr-)", options: ["ดราฟ", "ดรีฟ", "โดรฟ", "ไดรฟ์"], answer: 3, tip: "dr ออกเสียงควบ ดร- สระ i_e (ไอ) อ่านว่า ไดรฟ์ (ขับรถ)" },
+      { word: "grade", category: "พยัญชนะควบกล้ำ (gr-)", options: ["เกรด", "แกรด", "กรีด", "กรูด"], answer: 0, tip: "gr ออกเสียงควบ กร- สระ a_e (เอ) อ่านว่า เกรด (ระดับชั้น/คะแนน)" },
+      { word: "smile", category: "พยัญชนะควบกล้ำ (sm-)", options: ["สเมล", "สไมล์", "สมอล", "สมูล"], answer: 1, tip: "sm ออกเสียงควบ สม- สระ i_e (ไอ) อ่านว่า สไมล์ (ยิ้ม)" },
+      { word: "cheese", category: "พยัญชนะคู่ (ch)", options: ["เชส", "แชส", "ชีส", "ชูส"], answer: 2, tip: "ch ออกเสียง ช และ ee ออกเสียง อี ยาว อ่านว่า ชีส" },
+      { word: "shark", category: "พยัญชนะคู่ (sh)", options: ["เชิร์ก", "ชอร์ก", "เช็ค", "ชาร์ก"], answer: 3, tip: "sh ออกเสียง ช เสียงลมยาว ar (อาร์) อ่านว่า ชาร์ก (ปลาฉลาม)" },
+      { word: "whale", category: "พยัญชนะคู่ (wh)", options: ["เวล", "วาล", "วีล", "วอล"], answer: 0, tip: "wh ออกเสียง ว สระ a_e (เอ) อ่านว่า เวล (ปลาวาฬ)" },
+      { word: "dolphin", category: "พยัญชนะคู่ (ph)", options: ["ดอลพิน", "ดอลฟิน", "ดอลฮิน", "ดอลวิน"], answer: 1, tip: "ph ออกเสียง ฟ เสมอ อ่านว่า ดอลฟิน (ปลาโลมา)" },
+      { word: "beach", category: "สระคู่ (ea) & Digraph", options: ["เบช", "แบช", "บีช", "บูช"], answer: 2, tip: "ea ในคำนี้ออกเสียง อี ยาว ch (ช) อ่านว่า บีช (ชายหาด)" },
+      { word: "bread", category: "สระคู่ (ea)", options: ["บรีด", "บรูด", "ไบรด์", "เบรด"], answer: 3, tip: "ea ในคำนี้ออกเสียง เอะ สั้น อ่านว่า เบรด (ขนมปัง)" },
+      { word: "moon", category: "สระคู่ (oo)", options: ["มูน", "มุน", "มอน", "มัน"], answer: 0, tip: "oo ในคำนี้ออกเสียง อู ยาว อ่านว่า มูน (ดวงจันทร์)" },
+      { word: "wood", category: "สระคู่ (oo)", options: ["วูด", "วุด", "วอด", "วัด"], answer: 1, tip: "oo ในคำนี้ออกเสียง อุ สั้น (เหมือน book) อ่านว่า วุด (ไม้)" },
+      { word: "boat", category: "สระคู่ (oa)", options: ["บาต", "บีต", "โบต", "บูต"], answer: 2, tip: "oa ออกเสียง โอ ยาว อ่านว่า โบต (เรือ)" },
+      { word: "train", category: "สระคู่ (ai) & ควบกล้ำ", options: ["ทรีน", "ทรุน", "ทรอน", "เทรน"], answer: 3, tip: "tr ควบ ทร- และ ai ออกเสียง เอ อ่านว่า เทรน (รถไฟ)" }
+    ];
+
+    let currentStudent = { name: "", grade: "" };
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let timerInterval = null;
+    let startTime = 0;
+    let elapsedTime = 0;
+    let allScores = [];
+    let currentRankFilter = "ALL";
+
+    const DEFAULT_STORAGE_KEY = "phonics_master_scores_v1";
+    const GAS_URL_KEY = "phonics_master_gas_url";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateSheetStatusBadge();
+      renderStudyTab(0);
+    });
+
+    function showScreen(screenId) {
+      ["home", "study", "quiz", "result", "leaderboard"].forEach(id => {
+        document.getElementById("screen-" + id).classList.add("hidden");
+      });
+      document.getElementById("screen-" + screenId).classList.remove("hidden");
+      if (screenId === "leaderboard") {
+        loadLeaderboard();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function speakWord(text) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function speakCurrentWord() {
+      if (quizQuestions[currentIndex]) {
+        speakWord(quizQuestions[currentIndex].word);
+      }
+    }
+
+    function renderStudyTab(idx) {
+      document.querySelectorAll(".study-tab").forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = "study-tab whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-indigo-500 text-white shadow";
+        } else {
+          btn.className = "study-tab whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-slate-600 hover:bg-slate-50";
+        }
+      });
+
+      const data = STUDY_DATA[idx];
+      let html = `<h3 class="text-xl font-bold text-indigo-700 mb-2">${data.title}</h3>`;
+      html += `<div class="mb-4 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">💡 ${data.tip}</div>`;
+
+      if (idx === 0) {
+        html += `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">`;
+        data.items.forEach(item => {
+          const sampleWord = item[3].split("/")[0].trim();
+          html += `
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-baseline gap-2">
+                  <span class="font-eng text-xl font-bold text-pink-600">${item[0]}</span>
+                  <span class="text-xs font-mono text-indigo-500">${item[1]}</span>
+                </div>
+                <div class="text-xs text-slate-500">เสียง: <b class="text-slate-700">${item[2]}</b></div>
+                <div class="text-xs text-slate-600 mt-1"><b class="font-eng text-slate-800">${item[3]}</b> • ${item[4]}</div>
+              </div>
+              <button onclick="speakWord('${sampleWord}')" class="p-2 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-100">🔊</button>
+            </div>`;
+        });
+        html += `</div>`;
+      } else if (idx === 1) {
+        html += `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">`;
+        data.items.forEach(item => {
+          html += `
+            <div class="p-3 rounded-2xl bg-white border border-sky-100 flex items-center justify-between">
+              <span class="font-eng text-xl font-bold text-sky-600">${item[0]}</span>
+              <span class="text-sm font-medium text-slate-700">${item[1]}</span>
+            </div>`;
+        });
+        html += `</div>`;
+      } else if (idx === 2 || idx === 3) {
+        html += `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm">
+          <thead><tr class="bg-purple-50 text-purple-800">
+            <th class="p-3 rounded-tl-xl">กลุ่มตัวอักษร</th><th class="p-3">ตัวอย่างคำ</th><th class="p-3">เทียบเสียงไทย</th><th class="p-3 rounded-tr-xl">ความหมาย</th>
+          </tr></thead><tbody class="divide-y divide-slate-100">`;
+        data.items.forEach(item => {
+          const sampleWord = item[1].split("/")[0].trim();
+          html += `<tr class="hover:bg-slate-50">
+            <td class="p-3 font-eng font-bold text-indigo-600 text-base">${item[0]}</td>
+            <td class="p-3"><span class="font-eng font-medium">${item[1]}</span> <button onclick="speakWord('${sampleWord}')" class="ml-1 text-indigo-500">🔊</button></td>
+            <td class="p-3">${item[2]}</td>
+            <td class="p-3 text-slate-500">${item[3]}</td>
+          </tr>`;
+        });
+        html += `</tbody></table></div>`;
+      } else {
+        html += `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm">
+          <thead><tr class="bg-amber-50 text-amber-800">
+            <th class="p-3 rounded-tl-xl">สระคู่</th><th class="p-3">คำที่ 1</th><th class="p-3">คำที่ 2</th><th class="p-3 rounded-tr-xl">จุดสังเกต</th>
+          </tr></thead><tbody class="divide-y divide-slate-100">`;
+        data.items.forEach(item => {
+          html += `<tr class="hover:bg-slate-50">
+            <td class="p-3 font-eng font-bold text-amber-600 text-base">${item[0]}</td>
+            <td class="p-3">${item[1]}</td>
+            <td class="p-3">${item[2]}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs">${item[3]}</span></td>
+          </tr>`;
+        });
+        html += `</tbody></table></div>`;
+      }
+
+      document.getElementById("study-content").innerHTML = html;
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById("student-name").value.trim();
+      const gradeInput = document.getElementById("student-grade").value;
+
+      if (!nameInput || !gradeInput) {
+        alert("กรุณากรอกชื่อ-นามสกุลจริง และเลือกระดับชั้นเรียนก่อนเริ่มเล่นนะครับ");
+        showScreen("home");
+        return;
+      }
+
+      currentStudent = { name: nameInput, grade: gradeInput };
+      const shuffled = [...QUESTION_BANK].sort(() => Math.random() - 0.5);
+      quizQuestions = shuffled.slice(0, 10);
+      currentIndex = 0;
+      score = 0;
+      elapsedTime = 0;
+
+      showScreen("quiz");
+      startTime = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        elapsedTime = (Date.now() - startTime) / 1000;
+        document.getElementById("quiz-timer").textContent = elapsedTime.toFixed(1) + "s";
+      }, 100);
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quizQuestions[currentIndex];
+      document.getElementById("quiz-progress").textContent = `ข้อ ${currentIndex + 1} / 10`;
+      document.getElementById("quiz-bar").style.width = `${((currentIndex + 1) / 10) * 100}%`;
+      document.getElementById("quiz-category").textContent = q.category;
+      document.getElementById("quiz-word").textContent = q.word;
+      document.getElementById("quiz-feedback").classList.add("hidden");
+      document.getElementById("quiz-next-btn").classList.add("hidden");
+
+      const optionsBox = document.getElementById("quiz-options");
+      optionsBox.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn btn-bounce py-3.5 px-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-400 font-semibold text-lg text-slate-700 transition";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i, btn);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIdx, btn) {
+      const q = quizQuestions[currentIndex];
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach(b => b.disabled = true);
+
+      const feedback = document.getElementById("quiz-feedback");
+      feedback.classList.remove("hidden");
+
+      if (selectedIdx === q.answer) {
+        score++;
+        btn.className = "option-btn py-3.5 px-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 font-bold text-lg text-emerald-800";
+        feedback.className = "mt-4 p-4 rounded-2xl text-left text-sm bg-emerald-50 border border-emerald-200 text-emerald-800";
+        feedback.innerHTML = `<b>✅ ถูกต้อง!</b> ${q.tip}`;
+      } else {
+        btn.className = "option-btn py-3.5 px-4 rounded-2xl bg-rose-100 border-2 border-rose-500 font-bold text-lg text-rose-800";
+        allBtns[q.answer].className = "option-btn py-3.5 px-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 font-bold text-lg text-emerald-800";
+        feedback.className = "mt-4 p-4 rounded-2xl text-left text-sm bg-rose-50 border border-rose-200 text-rose-800";
+        feedback.innerHTML = `<b>❌ ยังไม่ถูกนะ</b> คำตอบที่ถูกคือ <b>${q.options[q.answer]}</b><br>${q.tip}`;
+      }
+
+      document.getElementById("quiz-next-btn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < 10) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      const finalTime = Number(elapsedTime.toFixed(1));
+      document.getElementById("result-student").textContent = `${currentStudent.name} (${currentStudent.grade})`;
+      document.getElementById("result-score").textContent = score;
+      document.getElementById("result-time").textContent = finalTime.toFixed(1);
+      document.getElementById("result-emoji").textContent = score >= 8 ? "🏆" : score >= 5 ? "🎉" : "💪";
+
+      showScreen("result");
+      saveScore({
+        name: currentStudent.name,
+        grade: currentStudent.grade,
+        score: score,
+        time: finalTime
+      });
+    }
+
+    async function saveScore(record) {
+      const statusEl = document.getElementById("save-status");
+      const gasUrl = localStorage.getItem(GAS_URL_KEY) || "";
+
+      const localList = JSON.parse(localStorage.getItem(DEFAULT_STORAGE_KEY) || "[]");
+      localList.push({ ...record, date: new Date().toISOString() });
+      localStorage.setItem(DEFAULT_STORAGE_KEY, JSON.stringify(localList));
+
+      if (!gasUrl) {
+        statusEl.textContent = "บันทึกคะแนนลงโหมดทดลองในเครื่องเรียบร้อยแล้ว (เชื่อมต่อ Google Sheets ได้ที่ปุ่ม ⚙️)";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "กำลังส่งคะแนนไปยัง Google Sheets...";
+        await fetch(gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record)
+        });
+        statusEl.textContent = "✅ บันทึกคะแนนลง Google Sheets เรียบร้อยแล้ว!";
+      } catch (err) {
+        statusEl.textContent = "⚠️ ส่งไป Google Sheets ไม่สำเร็จ แต่บันทึกไว้ในเครื่องแล้ว";
+      }
+    }
+
+    async function loadLeaderboard() {
+      const gasUrl = localStorage.getItem(GAS_URL_KEY) || "";
+      if (gasUrl) {
+        try {
+          const res = await fetch(gasUrl);
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            allScores = data;
+            renderLeaderboard();
+            return;
+          }
+        } catch (e) {
+          console.warn("ดึงข้อมูลจากชีทไม่สำเร็จ ใช้ข้อมูลในเครื่องแทน");
+        }
+      }
+      allScores = JSON.parse(localStorage.getItem(DEFAULT_STORAGE_KEY) || "[]");
+      renderLeaderboard();
+    }
+
+    function filterRank(grade) {
+      currentRankFilter = grade;
+      document.querySelectorAll(".rank-filter").forEach(btn => {
+        if (btn.dataset.grade === grade) {
+          btn.className = "rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-amber-500 text-white";
+        } else {
+          btn.className = "rank-filter px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600";
+        }
+      });
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById("leaderboard-body");
+      const emptyEl = document.getElementById("leaderboard-empty");
+
+      let filtered = currentRankFilter === "ALL"
+        ? [...allScores]
+        : allScores.filter(item => item.grade === currentRankFilter);
+
+      filtered.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.time - b.time;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : idx + 1;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 text-center font-bold text-base">${medal}</td>
+            <td class="py-3 px-4 font-medium text-slate-800">${item.name}</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">${item.grade}</span></td>
+            <td class="py-3 px-4 text-center font-bold text-indigo-600">${item.score} / 10</td>
+            <td class="py-3 px-4 text-center font-mono text-pink-600">${Number(item.time).toFixed(1)}s</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function openSettings() {
+      document.getElementById("gas-url-input").value = localStorage.getItem(GAS_URL_KEY) || "";
+      document.getElementById("modal-settings").classList.remove("hidden");
+    }
+    function closeSettings() {
+      document.getElementById("modal-settings").classList.add("hidden");
+    }
+    function saveSettings() {
+      const url = document.getElementById("gas-url-input").value.trim();
+      localStorage.setItem(GAS_URL_KEY, url);
+      updateSheetStatusBadge();
+      closeSettings();
+      alert("บันทึกการตั้งค่าเรียบร้อยแล้ว!");
+    }
+    function clearLocalData() {
+      if (confirm("ต้องการล้างข้อมูลคะแนนในเครื่องนี้ใช่หรือไม่?")) {
+        localStorage.removeItem(DEFAULT_STORAGE_KEY);
+        loadLeaderboard();
+      }
+    }
+    function updateSheetStatusBadge() {
+      const badge = document.getElementById("sheet-status-badge");
+      const gasUrl = localStorage.getItem(GAS_URL_KEY);
+      badge.textContent = gasUrl
+        ? "🟢 เชื่อมต่อ Google Sheets แล้ว"
+        : "⚪ โหมดทดลองในเครื่อง (ตั้งค่า Google Sheets ได้ที่ ⚙️ มุมขวาบน)";
+    }
+    function copyGasCode() {
+      const code = document.getElementById("gas-code").innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("คัดลอกโค้ด Google Apps Script แล้ว!");
+      });
+    }
+  </script>
+</body>
+</html>
